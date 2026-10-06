@@ -1,2 +1,2 @@
-# OmniDroid
-Main Repository for OmniDroid, an Android rebuild.
+# Nuu-N5004L-Hardware-Preservation
+
