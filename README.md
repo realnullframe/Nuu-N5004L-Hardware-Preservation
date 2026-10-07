@@ -71,3 +71,6 @@ Magisk can inject itself directly into the hardware's existing boot partition wi
 ## 🚀 Step 3: Automated Environment Deployment
 1. Double-click **`upcycle.bat`** on your Windows PC.
 2. **CRITICAL MAGISK PROMPT:** During execution, the script will push commands using the `su` binary. **Look at your phone screen immediately**—a Magisk Superuser Request prompt will pop up. You **MUST** tap **Grant** to allow the script to execute the administrative modifications.
+
+## COMING SOON: GOOGLE APPS AND ACCOUNTS.
+More VERY soon!
