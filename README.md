@@ -15,7 +15,7 @@ Our mission is to mitigate electronic waste by extending the lifecycle of functi
 ---
 
 ## 🔄 Step 1: Physical Factory Reset via Android Recovery
-Before modifying any software layers, you must perform a clean factory wipe using the hardware recovery keys. This breaks the initial enterprise management loop, clearing cached configuration parameters so you can safely access the native Android system workspace.
+Before modifying any software layers, you must perform a clean factory wipe using the hardware recovery keys. This breaks the initial enterprise management loop, clearing cached configuration parameters so you can safely access the native Android system workspace to prepare for rooting.
 
 1. **Power Off:** Completely shut down the NUU Mobile N5004L device.
 2. **Boot to Selection Screen:** Press and hold the physical **Volume Up** and **Power** buttons simultaneously. Release them only when a black screen with small white text configuration selections appears.
@@ -23,76 +23,59 @@ Before modifying any software layers, you must perform a clean factory wipe usin
 4. **Bypass 'No Command' Screen:** The phone will reboot and show a small Android mascot graphic with the text `No command` underneath. To bypass this menu layer:
    * Press and hold the physical **Power** button down.
    * While holding Power, press the physical **Volume Up** button exactly once, then immediately release both buttons.
-   * *Note: If the menu doesn't populate instantly, repeat this rhythmic button combination until the Android Recovery menu displays.*
 5. **Wipe Data Partition:** Use the **Volume Down** key to scroll down the menu highlights until you select `Wipe data/factory reset`. Press the **Power** button to enter.
 6. **Confirm Reset:** Scroll down to select `Factory data reset` and press the **Power** button to confirm. 
-7. **Initialize System Workspace:** Once the layout wipe completes, highlight `Reboot system now` and press **Power**. 
-8. **Initial AOSP Configuration:** Allow the device to fully boot to the native Android splash interface. Complete the basic on-screen "Work Setup" configuration prompts normally until you reach the desktop environment.
+7. **Initialize System Workspace:** Once the layout wipe completes, highlight `Reboot system now` and press **Power**. Complete the basic on-screen "Work Setup" configuration prompts normally until you reach the desktop environment.
 
 ---
 
-## 🛠️ Step 2: Unlocking the Hardware Bootloader
-With the device cleanly wiped, you can now toggle the necessary system administration flags to unlock the bootloader. This permanently permits the operating system to accept custom user configurations and optional root frameworks (like Magisk).
+## 🛠️ Step 2: Unlocking the Bootloader & Flashing Magisk Root
+Because removing deeply integrated system configurations requires root-level administrative permissions (`#`), your device must be rooted via Magisk before the deployment script can execute successfully.
 
-> **NOTE:** Unlocking the bootloader will trigger a secondary automatic security wipe of the device to confirm the lock state changes.
+### Part A: Unlocking the Bootloader
+1. **Enable Developer Options:** On the device desktop, navigate to `Settings` -> `About Phone`. Scroll to the bottom and tap `Build Number` exactly 7 times.
+2. **Toggle Flashing Flags:** Go to `Settings` -> `System` -> `Developer Options`. Locate and toggle **ON** both **OEM Unlocking** and **USB Debugging**.
+3. **Reboot to Fastboot:** Connect the device to your computer via a USB data cable. Open a terminal/command prompt inside your extracted `platform-tools` directory and execute:
+   ```bash
+   .\adb.exe reboot bootloader
+   ```
+4. **Execute Unlock Protocol:** Once the device displays the fastboot screen, run:
+   ```bash
+   .\fastboot.exe flashing unlock
+   ```
+5. **Confirm on Hardware:** Use the physical **Volume Up** key on the phone to confirm the unlock request. Once finished, reboot the device via:
+   ```bash
+   .\fastboot.exe reboot
+   ```
+6. Allow the phone to fully boot up, and immediately re-enable **USB Debugging** in the settings menu.
 
-1. **Enable Developer Options:** On the device desktop, navigate to `Settings` -> `About Phone`. Scroll to the bottom and tap `Build Number` exactly 7 times until the screen reads "You are now a developer."
-2. **Toggle Flashing Flags:** Go back to `Settings` -> `System` -> `Developer Options`. Locate and toggle **ON** both **OEM Unlocking** and **USB Debugging**.
-3. **Reboot to Bootloader:** Connect the device to your computer via a USB data cable. Open a terminal/command prompt on your computer and execute:
+### Part B: Installing Magisk Root Framework (No Firmware Required!)
+Magisk can inject itself directly into the hardware's existing boot partition directly through the sideload recovery path:
+
+1. Download the official [Magisk APK](https://github.com/topjohnwu/Magisk) from the repository release page onto your computer.
+2. **Rename the File:** Change the file extension of the downloaded file from `.apk` to **`.zip`** (e.g., rename `Magisk-v26.1.apk` to `Magisk-v26.1.zip`).
+3. **Reboot to Recovery Mode:** Open your terminal window and type:
    ```bash
-   adb reboot bootloader
+   .\adb.exe reboot recovery
    ```
-4. **Execute Unlock Protocol:** Once the device displays the static fastboot interface screen, run the following command to initiate the hardware unlock sequence:
+4. **Enter Sideload Mode:** On the phone's recovery menu, use the volume keys to highlight `Apply update from ADB` and select it with the **Power** button.
+5. **Push the Payload:** In your computer's terminal, execute the sideload command using the renamed zip file:
    ```bash
-   fastboot flashing unlock
+   .\adb.exe sideload Magisk-v26.1.zip
    ```
-5. **Confirm on Hardware:** Look at the device screen. Use the physical **Volume Up** key to confirm the unlock request. 
-6. **Final Reboot:** Once the bootloader clears the encryption flags, finalize the boot cycle by running:
-   ```bash
-   fastboot reboot
-   ```
-7. **Prepare for Automation:** Let the phone finish its final boot cycle. Re-enable **USB Debugging** inside Developer Options one final time so it can accept your deployment script commands.
+6. **Watch the Automation:** Magisk will automatically unpack itself, target the internal hardware's live boot partition, patch the kernel, and complete the installation.
+7. **Reboot to System:** Once the installation finishes, select `Reboot system now`. Open the newly created Magisk app drawer icon on your phone desktop to confirm that root status reads **Installed: Yes**.
 
 ---
 
 ## 🚀 Step 3: Automated Environment Deployment
 
-### Preparation
-1. Download the following required interface application files from verified repositories (e.g., APKMirror or official open-source distributions):
-   * **Lawnchair Legacy Launcher (2.0-2589):** For a clean Pixel-style user interface.
-   * **Power Shade Notification Manager:** To override custom quick setting limitations.
-   * **Navigation Bar Utility:** To restore standard 3-button touch handling.
-2. Place the downloaded files inside the `apks/` directory and rename them to matching descriptors: `lawnchair.apk`, `power_shade.apk`, and `nav_bar.apk`.
+### Script Preparation
+1. Download `Lawnchair Legacy (2.0-2589)`, `Power Shade`, and `Navigation Bar` from your preferred repositories.
+2. Place the downloaded files inside the local `apks/` directory and ensure they match these exact names: `lawnchair.apk`, `power_shade.apk`, and `nav_bar.apk`.
 
-### Running the Scripts
+### Executing the Main Suite
 * **Windows Users:** Right-click `upcycle.bat` and select `Run as Administrator`.
-* **Mac/Linux Users:** Open your terminal, navigate to the folder, and run:
-  ```bash
-  chmod +x upcycle.sh && ./upcycle.sh
-  ```
+* **Mac/Linux Users:** Execute `./upcycle.sh` via terminal.
 
-The scripts will automatically clear legacy configuration profile directories, purge the restrictive MediaTek permission layers, install your custom home launchers, and present the interface setups directly on the phone screen for validation.
-
----
-
-## 🔌 Appendix: Optional Root Architecture (via Magisk)
-For advanced configurations demanding total kernel administration (such as complete integrated cellular baseband isolation or localized performance governor profiling):
-
-1. **Acquire Stock Kernel:** Extract the factory `boot.img` partition matching your specific NUU Mobile N5004L hardware compilation version.
-2. **Patch via Magisk:** Install the official [Magisk Manager App](https://github.com) onto the device workspace. Select `Install` -> `Select and Patch a File`, and supply your stock `boot.img`.
-3. **Retrieve Image Payload:** Move the output file back to your workstation machine directory:
-   ```bash
-   adb pull /sdcard/Download/magisk_patched_[version].img
-   ```
-4. **Flash Kernel Slot:** Reboot back into the fastboot interface:
-   ```bash
-   adb reboot bootloader
-   ```
-   Flash the newly generated superuser boot layer directly to the operational partition:
-   ```bash
-   fastboot flash boot magisk_patched_[version].img
-   ```
-5. **Initialize System:** Restart the architecture framework layout:
-   ```bash
-   fastboot reboot
-   ```
+> **CRITICAL MAGISK PROMPT:** During execution, the script will push commands using the `su` binary. **Look at your phone screen immediately**—a Magisk Superuser Request prompt will pop up. You **MUST** tap **Grant** to allow the script to execute the administrative device-owner modifications.
