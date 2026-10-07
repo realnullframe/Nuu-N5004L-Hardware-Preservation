@@ -14,31 +14,8 @@ Our mission is to mitigate electronic waste by extending the lifecycle of functi
 
 ---
 
-## 🛠️ Step 1: Unlocking the Hardware Bootloader
-Before running the automated environment preparation scripts, you must unlock the device's native bootloader. This permits the Android operating system to clear persistent enterprise state profiles and allows for optional custom kernel modifications (like Magisk).
-
-> **NOTE:** Unlocking the bootloader will trigger an automatic security wipe of the device. Ensure it contains no critical debugging data.
-
-1. **Enable Developer Options:** On the device, navigate to `Settings` -> `About Phone`. Scroll to the bottom and tap `Build Number` exactly 7 times until the screen reads "You are now a developer."
-2. **Toggle Flashing Flags:** Go back to `Settings` -> `System` -> `Developer Options`. Locate and toggle **ON** both **OEM Unlocking** and **USB Debugging**.
-3. **Reboot to Bootloader:** Connect the device to your computer via a USB data cable. Open a terminal/command prompt on your computer and execute:
-   ```bash
-   adb reboot bootloader
-   ```
-4. **Execute Unlock Protocol:** Once the device displays the static fastboot interface screen, run the following command to initiate the hardware unlock sequence:
-   ```bash
-   fastboot flashing unlock
-   ```
-5. **Confirm on Hardware:** Look at the device screen. Use the physical **Volume Up** key to confirm the unlock request. 
-6. **Reboot:** Once the bootloader clears the encryption flags, finalize the boot cycle by running:
-   ```bash
-   fastboot reboot
-   ```
-
----
-
-## 🔄 Step 2: Physical Factory Reset via Android Recovery
-Once the bootloader is unlocked, you must perform a clean factory wipe using the hardware recovery keys to completely strip out cached configuration parameters before deploying your new user apps.
+## 🔄 Step 1: Physical Factory Reset via Android Recovery
+Before modifying any software layers, you must perform a clean factory wipe using the hardware recovery keys. This breaks the initial enterprise management loop, clearing cached configuration parameters so you can safely access the native Android system workspace.
 
 1. **Power Off:** Completely shut down the NUU Mobile N5004L device.
 2. **Boot to Selection Screen:** Press and hold the physical **Volume Up** and **Power** buttons simultaneously. Release them only when a black screen with small white text configuration selections appears.
@@ -50,7 +27,31 @@ Once the bootloader is unlocked, you must perform a clean factory wipe using the
 5. **Wipe Data Partition:** Use the **Volume Down** key to scroll down the menu highlights until you select `Wipe data/factory reset`. Press the **Power** button to enter.
 6. **Confirm Reset:** Scroll down to select `Factory data reset` and press the **Power** button to confirm. 
 7. **Initialize System Workspace:** Once the layout wipe completes, highlight `Reboot system now` and press **Power**. 
-8. **Initial AOSP Configuration:** Allow the device to fully boot to the native Android splash interface. Complete the basic on-screen "Work Setup" configuration prompts normally. Re-enable **USB Debugging** inside Developer Options once you reach the desktop environment.
+8. **Initial AOSP Configuration:** Allow the device to fully boot to the native Android splash interface. Complete the basic on-screen "Work Setup" configuration prompts normally until you reach the desktop environment.
+
+---
+
+## 🛠️ Step 2: Unlocking the Hardware Bootloader
+With the device cleanly wiped, you can now toggle the necessary system administration flags to unlock the bootloader. This permanently permits the operating system to accept custom user configurations and optional root frameworks (like Magisk).
+
+> **NOTE:** Unlocking the bootloader will trigger a secondary automatic security wipe of the device to confirm the lock state changes.
+
+1. **Enable Developer Options:** On the device desktop, navigate to `Settings` -> `About Phone`. Scroll to the bottom and tap `Build Number` exactly 7 times until the screen reads "You are now a developer."
+2. **Toggle Flashing Flags:** Go back to `Settings` -> `System` -> `Developer Options`. Locate and toggle **ON** both **OEM Unlocking** and **USB Debugging**.
+3. **Reboot to Bootloader:** Connect the device to your computer via a USB data cable. Open a terminal/command prompt on your computer and execute:
+   ```bash
+   adb reboot bootloader
+   ```
+4. **Execute Unlock Protocol:** Once the device displays the static fastboot interface screen, run the following command to initiate the hardware unlock sequence:
+   ```bash
+   fastboot flashing unlock
+   ```
+5. **Confirm on Hardware:** Look at the device screen. Use the physical **Volume Up** key to confirm the unlock request. 
+6. **Final Reboot:** Once the bootloader clears the encryption flags, finalize the boot cycle by running:
+   ```bash
+   fastboot reboot
+   ```
+7. **Prepare for Automation:** Let the phone finish its final boot cycle. Re-enable **USB Debugging** inside Developer Options one final time so it can accept your deployment script commands.
 
 ---
 
