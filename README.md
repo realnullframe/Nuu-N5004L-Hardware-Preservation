@@ -35,7 +35,7 @@ Because removing deeply integrated system configurations requires root-level adm
 ### Part A: Unlocking the Bootloader
 1. **Enable Developer Options:** On the device desktop, navigate to `Settings` -> `About Phone`. Scroll to the bottom and tap `Build Number` exactly 7 times.
 2. **Toggle Flashing Flags:** Go to `Settings` -> `System` -> `Developer Options`. Locate and toggle **ON** both **OEM Unlocking** and **USB Debugging**.
-3. **Reboot to Fastboot:** Connect the device to your computer via a USB data cable. Open a terminal/command prompt inside your extracted `platform-tools` directory and execute:
+3. **Reboot to Fastboot:** Connect the device to your computer via a USB data cable. Open a terminal/command prompt inside your extracted package directory and execute:
    ```bash
    .\adb.exe reboot bootloader
    ```
@@ -49,33 +49,25 @@ Because removing deeply integrated system configurations requires root-level adm
    ```
 6. Allow the phone to fully boot up, and immediately re-enable **USB Debugging** in the settings menu.
 
-### Part B: Installing Magisk Root Framework (No Firmware Required!)
-Magisk can inject itself directly into the hardware's existing boot partition directly through the sideload recovery path:
+### Part B: Flashing Magisk Root Framework (Sideload Method)
+Magisk can inject itself directly into the hardware's existing boot partition without needing an external firmware file:
 
-1. Download the official [Magisk APK](https://github.com/topjohnwu/Magisk) from the repository release page onto your computer.
-2. **Rename the File:** Change the file extension of the downloaded file from `.apk` to **`.zip`** (e.g., rename `Magisk-v26.1.apk` to `Magisk-v26.1.zip`).
-3. **Reboot to Recovery Mode:** Open your terminal window and type:
+1. **Prepare the Binary:** Inside your extracted release zip folder on your computer, locate the file named `Magisk.apk`. Manually rename the file extension from `.apk` to **`.zip`** (changing it to `Magisk.zip`). 
+   *(Note: If you do not see file extensions on Windows, open File Explorer Options and uncheck "Hide extensions for known file types".)*
+2. **Reboot to Recovery Mode:** Open your terminal window and type:
    ```bash
    .\adb.exe reboot recovery
    ```
-4. **Enter Sideload Mode:** On the phone's recovery menu, use the volume keys to highlight `Apply update from ADB` and select it with the **Power** button.
-5. **Push the Payload:** In your computer's terminal, execute the sideload command using the renamed zip file:
+3. **Enter Sideload Mode:** On the phone's recovery menu, use the volume keys to highlight `Apply update from ADB` and select it with the **Power** button.
+4. **Push the Payload:** In your computer's terminal, execute the sideload command using the renamed zip file:
    ```bash
-   .\adb.exe sideload Magisk-v26.1.zip
+   .\adb.exe sideload Magisk.zip
    ```
-6. **Watch the Automation:** Magisk will automatically unpack itself, target the internal hardware's live boot partition, patch the kernel, and complete the installation.
-7. **Reboot to System:** Once the installation finishes, select `Reboot system now`. Open the newly created Magisk app drawer icon on your phone desktop to confirm that root status reads **Installed: Yes**.
+5. **Watch the Automation:** Magisk will automatically unpack itself, target the internal hardware's live boot partition, patch the kernel, and complete the installation.
+6. **Reboot to System:** Once the installation finishes, select `Reboot system now`. Open the newly created Magisk app drawer icon on your phone desktop to confirm that root status reads **Installed: Yes**.
 
 ---
 
 ## 🚀 Step 3: Automated Environment Deployment
-
-### Script Preparation
-1. Download `Lawnchair Legacy (2.0-2589)`, `Power Shade`, and `Navigation Bar` from your preferred repositories.
-2. Place the downloaded files inside the local `apks/` directory and ensure they match these exact names: `lawnchair.apk`, `power_shade.apk`, and `nav_bar.apk`.
-
-### Executing the Main Suite
-* **Windows Users:** Right-click `upcycle.bat` and select `Run as Administrator`.
-* **Mac/Linux Users:** Execute `./upcycle.sh` via terminal.
-
-> **CRITICAL MAGISK PROMPT:** During execution, the script will push commands using the `su` binary. **Look at your phone screen immediately**—a Magisk Superuser Request prompt will pop up. You **MUST** tap **Grant** to allow the script to execute the administrative device-owner modifications.
+1. Double-click **`upcycle.bat`** on your Windows PC.
+2. **CRITICAL MAGISK PROMPT:** During execution, the script will push commands using the `su` binary. **Look at your phone screen immediately**—a Magisk Superuser Request prompt will pop up. You **MUST** tap **Grant** to allow the script to execute the administrative modifications.
