@@ -59,9 +59,9 @@ Magisk can inject itself directly into the hardware's existing boot partition wi
    .\adb.exe reboot recovery
    ```
 3. **Enter Sideload Mode:** On the phone's recovery menu, use the volume keys to highlight `Apply update from ADB` and select it with the **Power** button.
-4. **Push the Payload:** In your computer's terminal, execute the sideload command using the renamed zip file:
+4. **Push the Payload:** In your computer's terminal, execute the sideload command using the apk file:
    ```bash
-   .\adb.exe sideload Magisk.zip
+   .\adb.exe sideload Magisk.apk
    ```
 5. **Watch the Automation:** Magisk will automatically unpack itself, target the internal hardware's live boot partition, patch the kernel, and complete the installation.
 6. **Reboot to System:** Once the installation finishes, select `Reboot system now`. Open the newly created Magisk app drawer icon on your phone desktop to confirm that root status reads **Installed: Yes**.
